@@ -1,0 +1,223 @@
+# ==============================================================================
+# lceda-agent-toolbox 默认 DRC 规则与嘉立创制程硬底线配置
+# 参考依据：嘉立创国内 PCB/SMT 工艺规范（jlc.com）与 JLCPCB 工艺能力表
+# 重要声明：最终制程与可制造性以嘉立创下单系统 DFM 实时审核为准。
+# 单位说明：PCB 内部 API 数据单位为 mil（1 mil = 0.0254 mm），本文件显式标注 _mm 或 _mil。
+# ==============================================================================
+
+schema_version: "1.0"
+
+# ------------------------------------------------------------------------------
+# 1. 默认审查画像（用户可在工程根目录 drc_rules.yaml 中按需覆盖）
+# ------------------------------------------------------------------------------
+profile:
+  tier: auto                    # auto | standard(L1常规) | precision(L2精密) | strict(L3严苛)
+  target_process: jlc_free      # jlc_free(10x10cm免费打样) | jlc_standard(标准付费) | jlc_precision(精密工艺)
+  smt_line: economy             # economy(经济型仅单面) | standard(标准型允许双面) | hand_solder(手工焊接)
+  edge_cut_mode: cnc            # cnc(锣边底线0.20mm) | vcut(V割底线0.40mm)
+  copper_weight_outer_oz: 1.0   # 默认外层铜厚（oz）；getStackup() 为空时按此基准并标 DOUBT
+  copper_weight_inner_oz: 0.5   # 默认内层铜厚（oz，4层及以上）
+
+# ------------------------------------------------------------------------------
+# 2. 嘉立创制程与电气安全硬底线（Hard Floors）
+# 铁律：用户自定义规则只许比底线更严，绝不允许放宽跌破底线刷假 PASS！
+# 跌破任意硬底线将触发 RULE_FLOOR_CLAMPED 自动钳回底线（--strict-config 直接拒跑）。
+# ------------------------------------------------------------------------------
+hard_floors:
+  by_layer_count:
+    # 1~2 层板（常规 1oz 铜厚）
+    layers_1_2:
+      min_trace_width_mil: 4.0            # 硬底线 4 mil (0.10mm)；推荐 >=6 mil（免费常规稳妥 >=5 mil）
+      recommended_trace_width_mil: 6.0
+      min_trace_spacing_mil: 4.0          # 硬底线 4 mil (0.10mm)；推荐 >=6 mil
+      recommended_trace_spacing_mil: 6.0
+      min_via_hole_mm: 0.30               # 硬底线 0.30mm (12 mil)；推荐 >=0.30mm
+      recommended_via_hole_mm: 0.30
+      min_via_diameter_mm: 0.45           # 硬底线 0.45~0.50mm (18~20 mil)；推荐 >=0.55mm
+      recommended_via_diameter_mm: 0.55
+      min_annular_ring_mm: 0.075          # 过孔最小单边环宽 0.075~0.10mm (3~4 mil)；推荐 >=0.13mm
+      recommended_annular_ring_mm: 0.13
+      min_hole_to_hole_mm: 0.45           # 机械钻孔孔边到孔边防破孔底线 0.45mm
+      min_solder_mask_bridge_pad_gap_mm: 0.20  # CCD 曝光阻焊桥最小焊盘边距 0.20mm
+
+    # 4 层板（常规外 1oz / 内 0.5oz）
+    layers_4:
+      min_trace_width_mil: 3.5            # 硬底线 3.5 mil (0.09mm)；常规 >=4 mil，推荐 >=5 mil
+      recommended_trace_width_mil: 5.0
+      min_trace_spacing_mil: 3.5          # 硬底线 3.5 mil (0.09mm)；推荐 >=5 mil
+      recommended_trace_spacing_mil: 5.0
+      min_via_hole_mm: 0.20               # 常规硬底线 0.20mm（极限0.15mm可能额外收费/沉金）；推荐 >=0.25mm
+      recommended_via_hole_mm: 0.25
+      min_via_diameter_mm: 0.40           # 硬底线 0.40~0.45mm；推荐 >=0.45mm
+      recommended_via_diameter_mm: 0.45
+      min_annular_ring_mm: 0.075          # 硬底线 0.075~0.10mm；推荐 >=0.125mm
+      recommended_annular_ring_mm: 0.125
+      min_hole_to_hole_mm: 0.45           # 常规孔边间距 0.45mm（同网微孔极限 0.20~0.25mm）
+      same_net_microvia_hole_to_hole_mm: 0.20
+      min_solder_mask_bridge_pad_gap_mm: 0.15  # LDI 高精度曝光 0.15~0.20mm
+
+    # 6 层及以上精密板
+    layers_6_plus:
+      min_trace_width_mil: 3.5            # 硬底线 3.5 mil（BGA局部极限 3.0 mil）；推荐 >=4 mil
+      bga_local_min_trace_width_mil: 3.0
+      recommended_trace_width_mil: 4.0
+      min_trace_spacing_mil: 3.5          # 硬底线 3.5 mil；推荐 >=4 mil
+      recommended_trace_spacing_mil: 4.0
+      min_via_hole_mm: 0.15               # 硬底线 0.15mm；推荐 >=0.20mm
+      recommended_via_hole_mm: 0.20
+      min_via_diameter_mm: 0.25           # 硬底线 0.25~0.30mm；推荐 >=0.40mm
+      recommended_via_diameter_mm: 0.40
+      min_annular_ring_mm: 0.075          # 硬底线 0.075mm；推荐 >=0.10mm
+      recommended_annular_ring_mm: 0.10
+      min_hole_to_hole_mm: 0.30           # 0.30~0.45mm
+      min_solder_mask_bridge_pad_gap_mm: 0.15  # 阻焊桥宽 >=0.10mm
+
+  # 2oz 厚铜工艺底线覆盖
+  copper_2oz:
+    min_trace_width_mil: 8.0              # 2oz 厚铜线宽/线距须 >=8 mil (0.20mm)
+    min_trace_spacing_mil: 8.0
+
+  # 铜皮/走线/焊盘到板边安全距离底线
+  board_edge:
+    cnc_min_mm: 0.20                      # CNC 锣边硬底线 0.20mm；推荐 >=0.30mm
+    cnc_recommended_mm: 0.30
+    vcut_min_mm: 0.40                     # V-CUT 分板硬底线 0.40mm；推荐 >=0.50mm
+    vcut_recommended_mm: 0.50
+
+  # 丝印制程底线
+  silkscreen:
+    min_line_width_mil: 5.0               # <5 mil 印刷糊掉直接 FAIL
+    recommended_line_width_mil: 6.0       # 推荐 >=6 mil (0.15mm)
+    min_font_height_mil: 32.0             # 推荐字高 >=32 mil (0.80mm)
+
+  # 免费打样尺寸上限（仅 target_process == jlc_free 时生效）
+  free_prototype:
+    max_width_mm: 100.0
+    max_height_mm: 100.0
+
+  # 经济型 SMT 产线约束（仅 smt_line == economy 时生效）
+  economy_smt:
+    allow_double_sided_smd: false         # 经济型 SMT 仅支持单面贴片
+    forbid_packages:
+      - "0201"
+      - "01005"
+    min_ic_pin_pitch_mm: 0.35             # <=0.35mm 细间距 IC 拦截
+    min_bga_ball_pitch_mm: 0.40           # <=0.40mm BGA 拦截
+
+  # 电气安全硬底线
+  electrical_safety:
+    max_ipc2221_temp_rise_c: 30.0         # 禁止用户把载流允许温升设 >30°C 制造过热隐患
+    min_cap_voltage_derating_ratio: 1.5   # 电容额定耐压 >= 1.5× 所在电源轨电压
+    high_voltage_threshold_v: 48.0        # >=48V 强电网络触发高压爬电安全保护
+    min_hv_creepage_mm: 1.0               # >=48V 强电网络最小爬电/间隙下限（更高电压需人工复核 DOUBT）
+
+# ------------------------------------------------------------------------------
+# 3. 精密板自动分级触发条件（profile.tier == auto 时使用）
+# 命中任意 1 项高档条件即自动升级对应严苛度
+# ------------------------------------------------------------------------------
+tier_auto_triggers:
+  precision:                              # L2 精密板档触发条件（任一命中即升级）
+    min_active_copper_layers: 4           # 有效铜层数 == 4 层
+    max_min_pin_pitch_mm: 0.50            # 封装最小引脚距处于 0.40 ~ 0.50mm（LQFP/QFN/Type-C/0402）
+    min_component_density_per_cm2: 2.0    # 器件密度 > 2.0 个/cm²
+    trigger_on_double_sided_smd: true     # 双面贴片自动升至精密档
+    min_power_domains: 3                  # >= 3 路电源域
+    min_single_rail_current_a: 2.0        # 单轨电流 > 2A
+    switching_net_keywords: ["SW", "LX", "BOOT"]
+    precision_signal_keywords: ["USB", "CAN", "RS485", "AVDD", "VREF", "XTAL", "OSC"]
+    trigger_on_diff_pairs: true           # 存在差分对（getAllDifferentialPairs() 非空）
+    trigger_on_external_crystal: true     # 存在外部晶振
+    near_limit_trace_width_mil: 5.0       # 出现 < 5 mil 走线
+    near_limit_via_hole_mm: 0.25          # 出现 < 0.25 mm 过孔
+
+  strict:                                 # L3 严苛/高密/混压档触发条件（任一命中即升级）
+    min_active_copper_layers: 6           # 有效铜层数 >= 6 层
+    max_min_pin_pitch_mm: 0.40            # 封装最小引脚距 <= 0.40mm
+    trigger_packages: ["BGA", "0201", "01005"]
+    min_component_density_per_cm2: 4.0    # 器件密度 > 4.0 个/cm²
+    min_high_voltage_v: 24.0              # >= 24V 或 AC 强电混压
+    min_single_rail_current_a: 5.0        # 单轨电流 > 5A
+    high_speed_keywords: ["MIPI", "SDIO", "DDR", "ETH", "RGMII", "RMII", "RF", "ANT"]
+    near_limit_trace_width_mil: 4.0       # 出现 <= 4 mil 走线
+    near_limit_via_hole_mm: 0.20          # 出现 <= 0.20 mm 过孔
+
+# ------------------------------------------------------------------------------
+# 4. 三档默认审查阈值（常规 standard / 精密 precision / 严苛 strict）
+# ------------------------------------------------------------------------------
+tiers:
+  # L1 常规打样档（基础教学 / 创客 / 常规控制板）
+  standard:
+    label: "L1 常规打样档"
+    decoupling_max_dist_mm: 5.0           # IC 电源脚到最近去耦电容最大距离 5.0mm
+    decoupling_warn_opposite_side: false
+    ipc2221_temp_rise_c: 20.0             # IPC-2221 载流温升基准 ΔT = 20°C
+    ipc2221_safety_factor: 1.0
+    crystal_keepout_margin_mm: 1.5        # 晶振敏感区外扩 1.5mm
+    crystal_check_adjacent_layers: false  # 常规档仅查同层穿线
+    crystal_check_load_cap_symmetry: false
+    crystal_require_keepout_region: false # 缺禁布区仅标 DOUBT 建议
+    min_board_edge_cnc_mm: 0.30           # 推荐板边距离 >=0.30mm
+    min_board_edge_vcut_mm: 0.40
+    silkscreen_on_pad_severity: WARN      # 常规档丝印压焊盘报 WARN/DOUBT
+    enable_solder_mask_bridge_check: false
+
+  # L2 精密板档（4层 / LQFP / QFN / Type-C / 差分 / 外部晶振 / 双面）
+  precision:
+    label: "L2 精密板档"
+    decoupling_max_dist_mm: 3.0           # 收紧至 3.0mm
+    decoupling_warn_opposite_side: true   # 额外告警电容与 IC 异面过多过孔
+    ipc2221_temp_rise_c: 10.0             # 收紧至 ΔT = 10°C（稳健温升）
+    ipc2221_safety_factor: 1.0
+    crystal_keepout_margin_mm: 1.5
+    crystal_check_adjacent_layers: true   # 同层 + 相邻层穿线均检查
+    crystal_check_load_cap_symmetry: true # 检查负载电容距离与对称性
+    crystal_require_keepout_region: false # 缺禁布区标 DOUBT 强烈建议补加
+    min_board_edge_cnc_mm: 0.40           # 收紧至 CNC 0.40mm / V-CUT 0.50mm
+    min_board_edge_vcut_mm: 0.50
+    silkscreen_on_pad_severity: FAIL      # 精密档丝印压焊盘直接报 FAIL
+    enable_solder_mask_bridge_check: true # 启用阻焊桥焊盘间距预警
+    solder_mask_bridge_warn_gap_mm: 0.20
+
+  # L3 严苛/高密/混压档（>=6层 / BGA / 0201 / >=24V混压 / >5A / 高速射频）
+  strict:
+    label: "L3 严苛/高密/混压档"
+    decoupling_max_dist_mm: 2.0           # 收紧至 2.0mm
+    decoupling_warn_opposite_side: true
+    ipc2221_temp_rise_c: 10.0             # ΔT = 10°C + 1.25× 安全余量系数
+    ipc2221_safety_factor: 1.25
+    crystal_keepout_margin_mm: 1.5
+    crystal_check_adjacent_layers: true
+    crystal_check_load_cap_symmetry: true
+    crystal_require_keepout_region: true  # 强制要求存在 NO_WIRES / NO_POURS 禁布区（无则 FAIL/DOUBT）
+    min_board_edge_cnc_mm: 0.40
+    min_board_edge_vcut_mm: 0.50
+    silkscreen_on_pad_severity: FAIL
+    enable_solder_mask_bridge_check: true
+    solder_mask_bridge_warn_gap_mm: 0.20
+
+# ------------------------------------------------------------------------------
+# 5. IPC-2221 载流线宽核算公式常量
+# 公式：W_mil = ((I / (k * (ΔT ^ b))) ^ (1 / c)) / T_mil
+# ------------------------------------------------------------------------------
+ipc2221:
+  outer_k: 0.048
+  inner_k: 0.024
+  exponent_b: 0.44
+  exponent_c: 0.725
+  oz_to_mil: 1.378                        # 1 oz 铜厚 ≈ 1.378 mil (35 µm)
+  unknown_power_net_fallback_currents_a: [1.0, 2.0]  # 未声明电流电源网按 1A/2A 推算并强制标 DOUBT
+
+# ------------------------------------------------------------------------------
+# 6. 显式电源电流表与合规豁免（默认为空，由用户在项目 drc_rules.yaml 中补充）
+# ------------------------------------------------------------------------------
+power_nets: {}
+  # 示例：
+  # VBUS_5V:  { max_current_a: 2.0, voltage_v: 5.0 }
+  # VCC_3V3:  { max_current_a: 0.8, voltage_v: 3.3 }
+  # VBAT_12V: { max_current_a: 3.5, voltage_v: 12.0 }
+
+exemptions:
+  edge_connectors: []                     # 示例：["J1", "USB1", "SW1"]（豁免板边距离，报告留痕）
+  allow_no_silkscreen: []                 # 示例：["TP1", "TP2", "FID1", "FID2"]
+
+disclaimer: "本规则基线整理自嘉立创常规制程能力，实际下单仍可能随铜厚、板厚、表面处理工艺浮动，最终可制造性以嘉立创下单系统 DFM 实时审核为准。"
