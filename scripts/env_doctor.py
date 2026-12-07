@@ -59,7 +59,7 @@ def check_cli_and_runtime(exe_path: str | None) -> tuple[list[dict[str, str]], l
         if doc.get("versionMatch") is False:
             c_doc = _item("Doctor 与运行模式", "FAIL", f"CLI 与后台桥接版本不一致 (mode={mode})", "执行 lceda-pro stop 后重启")
         elif mode == "OFFLINE":
-            c_doc = _item("Doctor 与运行模式", "DOUBT", f"mode=OFFLINE（纯离线，无法在线核料/换料）；connected={doc.get('connected')}", "lceda-pro mode switch --mode half_offline")
+            c_doc = _item("Doctor 与运行模式", "DOUBT", f"mode=OFFLINE（纯离线，无法在线核料/换料）；connected={doc.get('connected')}", "lceda-pro mode switch --target half_offline")
         else:
             note = "（.eprj3 会话内半离线运行，支持在线查库）" if mode == "ONLINE" else "（半离线模式，推荐）"
             c_doc = _item("Doctor 与运行模式", "PASS", f"mode={mode}{note}；connected={doc.get('connected')}")
@@ -99,9 +99,13 @@ def check_paths_and_locks(sandbox_root: str | Path, project: str | None, session
     if any(s.get("origin") == "user" and s.get("path") and os.path.normcase(os.path.abspath(s["path"])) == norm_proj for s in sessions):
         return _item("路径规范与并发锁", "FAIL", f"用户编辑器正打开该工程（并发锁冲突）: {proj}", "先在图形界面关闭该工程")
     try:
+        check_safe_path(proj.name)
+    except LcedaCliError:
+        return _item("路径规范与并发锁", "FAIL", f".eprj3 文件名含中文/非 ASCII 或空格，无法直接打开: {proj.name}", "请先将 .eprj3 重命名为纯英文无空格文件名")
+    try:
         check_safe_path(proj)
     except LcedaCliError:
-        return _item("路径规范与并发锁", "DOUBT", f"原工程路径含非 ASCII 或空格: {proj}（运行时将自动复制进 {sb}）", "建议迁至纯英文无空格短路径")
+        return _item("路径规范与并发锁", "DOUBT", f"工程父目录含非 ASCII 或空格: {proj.parent}（运行时将自动复制进 {sb}）", "建议将工程目录迁至纯英文无空格短路径")
     return _item("路径规范与并发锁", "PASS", f"沙盒({sb})与工程({proj})均合规且无锁")
 
 

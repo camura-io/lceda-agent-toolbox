@@ -201,6 +201,13 @@ class SandboxSession:
     def __init__(self, cli: LcedaCli, project_path: str | Path, *, sandbox_root: str | Path = DEFAULT_SANDBOX_ROOT, keep_sandbox: bool = False) -> None:
         self.cli = cli
         self.source_project = check_project_path(project_path)
+        try:
+            check_safe_path(self.source_project.name)
+        except LcedaCliError as exc:
+            raise LcedaCliError(
+                "ERR_NON_ASCII_PATH",
+                f".eprj3 文件名含中文/非 ASCII 或空格，请先重命名为纯英文无空格文件名: {self.source_project.name}",
+            ) from exc
         self.sandbox_root = check_safe_path(sandbox_root).resolve()
         self.keep_sandbox = keep_sandbox
         self.lock_file = self.sandbox_root / ".lceda_sandbox.lock"

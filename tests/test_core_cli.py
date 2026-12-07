@@ -194,6 +194,22 @@ def test_sandbox_preserves_original_sha256_lock_and_cleanup(tmp_path: Path, monk
     # 原工程 SHA-256 100% 保持不变（保留原 CRLF）
     assert compute_dir_sha256(src_dir) == before_sha
 
+    # 中文父目录 + 纯英文 .eprj3 文件名：SandboxSession 应可成功复制进纯英文沙盒运行
+    cn_parent = tmp_path / "中文父目录"
+    cn_parent.mkdir()
+    cn_parent_eprj3 = cn_parent / "board.eprj3"
+    cn_parent_eprj3.write_bytes(b'{"name":"demo"}\r\n')
+    with cli.open_sandbox(cn_parent_eprj3, sandbox_root=sandbox_root) as sess2:
+        assert sess2.sandbox_project is not None and str(sess2.sandbox_project).isascii()
+
+    # 中文 .eprj3 文件名本身：必须在 __init__ 快速失败（不建锁、不拷目录）
+    cn_file_eprj3 = tmp_path / "基于STM32的温度控制器.eprj3"
+    cn_file_eprj3.write_bytes(b'{"name":"cn"}\r\n')
+    with pytest.raises(LcedaCliError) as exc_cn_name:
+        SandboxSession(cli, cn_file_eprj3, sandbox_root=sandbox_root)
+    assert exc_cn_name.value.code == "ERR_NON_ASCII_PATH"
+    assert not (sandbox_root / ".lceda_sandbox.lock").exists()
+
     # 若用户窗口正打开同一工程，必须报错拦截且不调用 open
     def fake_user_conflict(args: list[str], **kwargs: Any) -> CliResult:
         if args[:2] == ["session", "list"]:
@@ -209,7 +225,7 @@ def test_sandbox_preserves_original_sha256_lock_and_cleanup(tmp_path: Path, monk
 
 
 def test_env_doctor_json_structure_offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """验证 env_doctor --json 在离线 Mock 下的三态结构与退出码。"""
+    """验证 env_doctor --json 在离线 Mock 下的三态结构、--target 修复命令与中英文路径分流。"""
 
     class FakeCli:
         def __init__(self, exe_path: Any = None) -> None:
@@ -238,6 +254,28 @@ def test_env_doctor_json_structure_offline(tmp_path: Path, monkeypatch: pytest.M
     for item in report["checks"]:
         assert set(item.keys()) == {"name", "status", "label", "detail", "fix"}
         assert item["status"] in {"PASS", "FAIL", "DOUBT"}
+    doc_check = next(c for c in report["checks"] if c["name"] == "Doctor 与运行模式")
+    assert "--target half_offline" in doc_check["fix"]
+
+    # 中文父目录 + 纯英文 .eprj3 -> 路径检查报 DOUBT（可自动沙盒复制）
+    cn_dir = tmp_path / "中文目录"
+    cn_dir.mkdir()
+    cn_dir_proj = cn_dir / "board.eprj3"
+    cn_dir_proj.write_text("{}", encoding="utf-8")
+    rc_dir = env_doctor.main(["--sandbox", str(sb), "--project", str(cn_dir_proj), "--json"])
+    assert rc_dir == 0
+    rep_dir = json.loads(capsys.readouterr().out)
+    path_dir = next(c for c in rep_dir["checks"] if c["name"] == "路径规范与并发锁")
+    assert path_dir["status"] == "DOUBT"
+
+    # 中文 .eprj3 文件名本身 -> 路径检查报 FAIL（退出码 1，要求先重命名）
+    cn_file_proj = tmp_path / "基于STM32的温度控制器.eprj3"
+    cn_file_proj.write_text("{}", encoding="utf-8")
+    rc_file = env_doctor.main(["--sandbox", str(sb), "--project", str(cn_file_proj), "--json"])
+    assert rc_file == 1
+    rep_file = json.loads(capsys.readouterr().out)
+    path_file = next(c for c in rep_file["checks"] if c["name"] == "路径规范与并发锁")
+    assert path_file["status"] == "FAIL"
 
 
 # ==============================================================================
