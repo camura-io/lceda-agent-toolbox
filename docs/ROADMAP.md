@@ -11,7 +11,7 @@
 - [x] 初始化纯英文短路径公开仓库本地骨架 `lceda-agent-toolbox`（`.gitignore`、`LICENSE`、`requirements.txt`、`README.md`、`docs/ROADMAP.md`）
 - [x] 完成四合一总路由 `SKILL.md`、4 个子 Skill 骨架与 `rules/drc_rules.default.yaml` 嘉立创底线规则
 - [ ] 完成本机嘉立创EDA专业版 V4.1.118+ CLI 16 项实机探针（基础命令、Windows Python stdout 捕获、原生 MCP、原理图读写、PCB 只读与详细 DRC）并归档 `docs/day0_cli_probe.md`
-- [ ] 推送公开 GitHub 仓库并核对仓库 URL 符合官方正则要求
+- [ ] 推送公开 GitHub 仓库（`https://github.com/camura-io/lceda-agent-toolbox`）并核对仓库 URL 符合官方正则要求
 
 ## W2（2026-12-12 – 2026-12-18）：CLI 通用底座与沙盒防呆 (`v0.2.0-cli`)
 

@@ -1,6 +1,7 @@
 # 立创EDA实用Agent工具箱 (`lceda-agent-toolbox`)
 
 > 参赛话题：`#嘉立创EDA AI生态热身赛`  
+> 公开仓库：<https://github.com/camura-io/lceda-agent-toolbox>  
 > 参赛赛道：AI Agent 赛道（Agent / Skill / Workflow）｜开源协议：MIT  
 > 主力模型与开发环境：**Google (Gemini)**（基于 Antigravity）
 
@@ -65,6 +66,8 @@
 建议在纯英文路径下克隆仓库（例如 `D:\lceda-agent-toolbox`），创建独立虚拟环境后安装极简依赖：
 
 ```powershell
+git clone https://github.com/camura-io/lceda-agent-toolbox.git D:\lceda-agent-toolbox
+cd D:\lceda-agent-toolbox
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
