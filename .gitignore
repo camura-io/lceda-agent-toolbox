@@ -1,0 +1,98 @@
+# ==============================================================================
+# lceda-agent-toolbox .gitignore
+# 严防密钥泄漏、临时沙盒垃圾与大体积未脱敏工程/编译产物误提交
+# ==============================================================================
+
+# 1. 环境变量、API Key 与凭据（绝对禁止入库）
+.env
+.env.*
+!.env.example
+*api_key*
+*apikey*
+*secret*
+*.key
+*.pem
+*.p12
+credentials*.json
+token*.json
+
+# 2. Python 缓存、虚拟环境与测试缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# 3. 本地运行产物、沙盒副本、临时文件与日志
+runs/
+sandbox/
+tmp/
+temp/
+cache/
+logs/
+*.log
+*.bak
+*.tmp
+*.swp
+*.swo
+*~
+
+# 4. 大体积未脱敏工程、二进制归档与本地数据库
+# 说明：轻量脱敏的示范 .eprj3 与小体积测试夹具需经人工确认后放入 fixtures/
+*.epro
+*.epro2
+*.epru
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.sqlite
+*.sqlite3
+*.db
+
+# 5. 本地数据手册 PDF（仅允许 fixtures/datasheets/ 下经过核验的少量测试手册入库）
+*.pdf
+!fixtures/datasheets/**/*.pdf
+!fixtures/exception/**/*.pdf
+
+# 6. 嵌入式编译与 IDE 中间产物（Keil / IAR / CubeIDE / PlatformIO / ESP-IDF）
+Objects/
+Listings/
+DebugConfig/
+RTE/
+.pio/
+managed_components/
+sdkconfig.old
+*.o
+*.obj
+*.d
+*.crf
+*.axf
+*.elf
+*.hex
+*.bin
+*.lst
+*.map
+*.uvguix.*
+*.uvoptx
+*.ewd
+*.dep
+
+# 7. 编辑器与操作系统杂项
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
