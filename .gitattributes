@@ -1,0 +1,29 @@
+# ==============================================================================
+# lceda-agent-toolbox .gitattributes
+# 锁定文本文件与嘉立创EDA专业版源码为 LF 行尾，防止只读 open 改写 CRLF->LF 导致 SHA-256 漂移
+# ==============================================================================
+
+* text=auto
+
+# 嘉立创EDA专业版工程索引与文本源码
+*.eprj3 text eol=lf
+*.esch2 text eol=lf
+*.epcb2 text eol=lf
+*.epan2 text eol=lf
+*.ecfg  text eol=lf
+
+# 代码、规则配置与文档
+*.py    text eol=lf
+*.md    text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+*.txt   text eol=lf
+*.js    text eol=lf
+
+# 二进制资源（禁止行尾转换）
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.ico   binary
