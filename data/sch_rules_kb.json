@@ -1,0 +1,298 @@
+{
+  "schema_version": "1.0.0",
+  "reserved_eda_keys": [
+    "Symbol",
+    "SymbolName",
+    "Device",
+    "DeviceName",
+    "Devices",
+    "Footprint",
+    "FootprintName",
+    "Footprints",
+    "Unique ID"
+  ],
+  "policy_protected_keys": [
+    "Designator",
+    "Add into BOM",
+    "Convert to PCB",
+    "Add into PCB"
+  ],
+  "package_specs": {
+    "0201": { "rated_power_w": 0.05, "max_voltage_v": 25.0, "metric_dim": "L0.6-W0.3" },
+    "0402": { "rated_power_w": 0.0625, "max_voltage_v": 50.0, "metric_dim": "L1.0-W0.5" },
+    "0603": { "rated_power_w": 0.1, "max_voltage_v": 75.0, "metric_dim": "L1.6-W0.8" },
+    "0805": { "rated_power_w": 0.125, "max_voltage_v": 150.0, "metric_dim": "L2.0-W1.25" },
+    "1206": { "rated_power_w": 0.25, "max_voltage_v": 200.0, "metric_dim": "L3.2-W1.6" },
+    "1210": { "rated_power_w": 0.5, "max_voltage_v": 200.0, "metric_dim": "L3.2-W2.5" },
+    "2010": { "rated_power_w": 0.75, "max_voltage_v": 200.0, "metric_dim": "L5.0-W2.5" },
+    "2512": { "rated_power_w": 1.0, "max_voltage_v": 200.0, "metric_dim": "L6.4-W3.2" }
+  },
+  "dcdc_vref_v": {
+    "SY8089": 0.6,
+    "SY8088": 0.6,
+    "SY8113": 0.6,
+    "SY8205": 0.6,
+    "MT3608": 0.6,
+    "MT2492": 0.6,
+    "SX1308": 0.6,
+    "TLV62569": 0.6,
+    "TPS62080": 0.6,
+    "RY8310": 0.6,
+    "ETA3409": 0.6,
+    "JW5026": 0.6,
+    "TPS54302": 0.596,
+    "TPS562201": 0.768,
+    "TPS563201": 0.768,
+    "MP1584": 0.8,
+    "MP2315": 0.8,
+    "TPS54331": 0.8,
+    "TPS54560": 0.8,
+    "ME3116": 0.8,
+    "JW5068": 0.8,
+    "RY9120": 0.8,
+    "MP1482": 0.923,
+    "MP2307": 0.925,
+    "LM2596-ADJ": 1.23,
+    "LM2576-ADJ": 1.23,
+    "AMS1117-ADJ": 1.25,
+    "LM317": 1.25,
+    "XL4015": 1.25,
+    "XL4005": 1.25,
+    "XL6009": 1.25,
+    "MC34063": 1.25
+  },
+  "i2c_addr_table": [
+    { "pattern": "HT16K33", "name": "HT16K33", "mode": "bitmask", "base_addr": 112, "strap_pins": [["A0"], ["A1"], ["A2"]] },
+    { "pattern": "AT24C(?:02|04|08|16|32|64|128|256)", "name": "AT24Cxx", "mode": "bitmask", "base_addr": 80, "strap_pins": [["A0"], ["A1"], ["A2"]] },
+    { "pattern": "PCF8574(?!A)", "name": "PCF8574", "mode": "bitmask", "base_addr": 32, "strap_pins": [["A0"], ["A1"], ["A2"]] },
+    { "pattern": "PCF8574A", "name": "PCF8574A", "mode": "bitmask", "base_addr": 56, "strap_pins": [["A0"], ["A1"], ["A2"]] },
+    { "pattern": "MCP23017", "name": "MCP23017", "mode": "bitmask", "base_addr": 32, "strap_pins": [["A0"], ["A1"], ["A2"]] },
+    { "pattern": "LM75|TMP102", "name": "LM75/TMP102", "mode": "bitmask", "base_addr": 72, "strap_pins": [["A0"], ["A1"], ["A2"]] },
+    { "pattern": "MPU6050|MPU9250|ICM20602", "name": "MPU6050", "mode": "bitmask", "base_addr": 104, "strap_pins": [["AD0"]] },
+    { "pattern": "DS3231|DS1307", "name": "DS3231/DS1307", "mode": "fixed", "base_addr": 104, "strap_pins": [] },
+    { "pattern": "LSM6DS3", "name": "LSM6DS3", "mode": "bitmask", "base_addr": 106, "strap_pins": [["SA0", "SDO"]] },
+    { "pattern": "SSD1306|SH1106", "name": "SSD1306/SH1106", "mode": "bitmask", "base_addr": 60, "strap_pins": [["SA0", "DC", "D_C"]] },
+    { "pattern": "BMP280|BME280", "name": "BMP/BME280", "mode": "bitmask", "base_addr": 118, "strap_pins": [["SDO"]] },
+    { "pattern": "SHT3[015]", "name": "SHT3x", "mode": "bitmask", "base_addr": 68, "strap_pins": [["ADDR"]] },
+    { "pattern": "SHT4[015]", "name": "SHT4x", "mode": "fixed", "base_addr": 68, "strap_pins": [] },
+    { "pattern": "AHT(?:10|20|21)", "name": "AHTxx", "mode": "fixed", "base_addr": 56, "strap_pins": [] },
+    { "pattern": "VL53L0X", "name": "VL53L0X", "mode": "fixed", "base_addr": 41, "strap_pins": [] },
+    { "pattern": "MAX30102", "name": "MAX30102", "mode": "fixed", "base_addr": 87, "strap_pins": [] },
+    { "pattern": "ADS1115|ADS1015", "name": "ADS1x15", "mode": "four_state", "base_addr": 72, "strap_pins": [["ADDR"]] },
+    { "pattern": "INA219|INA226", "name": "INA219/226", "mode": "bitmask", "base_addr": 64, "strap_pins": [["A0"], ["A1"]] },
+    { "pattern": "BH1750", "name": "BH1750", "mode": "two_state_map", "map": { "0": 35, "1": 92 }, "strap_pins": [["ADDR"]] }
+  ],
+  "ic_supply_specs": [
+    {
+      "pattern": "(?:SN)?74LS04",
+      "family": "74LS04",
+      "v_min": 4.75,
+      "v_max": 5.25,
+      "io_5v_tolerant": true,
+      "strictly_no_5v_tolerant": false,
+      "replacement_3v3": {
+        "target_lcsc_id": "C5524531",
+        "target_device_name": "74LVC04AD",
+        "expected_footprint_family": "SOIC-14",
+        "expected_pin_count": 14,
+        "v_min": 1.65,
+        "v_max": 3.6
+      }
+    },
+    {
+      "pattern": "(?:SN)?74(?:LS|F|ALS|S)\\d+",
+      "family": "74LS/TTL-5V",
+      "v_min": 4.75,
+      "v_max": 5.25,
+      "io_5v_tolerant": true,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "(?:SN)?74HCT\\d+",
+      "family": "74HCT-5V",
+      "v_min": 4.5,
+      "v_max": 5.5,
+      "io_5v_tolerant": true,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "(?:SN)?74LVC\\d+",
+      "family": "74LVC-3V3",
+      "v_min": 1.65,
+      "v_max": 3.6,
+      "io_5v_tolerant": true,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "(?:SN)?74HC\\d+",
+      "family": "74HC",
+      "v_min": 2.0,
+      "v_max": 6.0,
+      "io_5v_tolerant": false,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "MAX232(?!3)",
+      "family": "MAX232-5V",
+      "v_min": 4.5,
+      "v_max": 5.5,
+      "io_5v_tolerant": true,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "NE555",
+      "family": "NE555",
+      "v_min": 4.5,
+      "v_max": 16.0,
+      "io_5v_tolerant": true,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "STM32",
+      "family": "STM32",
+      "v_min": 2.0,
+      "v_max": 3.6,
+      "io_5v_tolerant": false,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "GD32|CH32V|AT32",
+      "family": "GD32/CH32/AT32",
+      "v_min": 2.0,
+      "v_max": 3.6,
+      "io_5v_tolerant": false,
+      "strictly_no_5v_tolerant": false
+    },
+    {
+      "pattern": "ESP32",
+      "family": "ESP32",
+      "v_min": 3.0,
+      "v_max": 3.6,
+      "io_5v_tolerant": false,
+      "strictly_no_5v_tolerant": true
+    },
+    {
+      "pattern": "RP2040",
+      "family": "RP2040",
+      "v_min": 1.8,
+      "v_max": 3.63,
+      "io_5v_tolerant": false,
+      "strictly_no_5v_tolerant": true
+    },
+    {
+      "pattern": "NRF52",
+      "family": "nRF52",
+      "v_min": 1.7,
+      "v_max": 3.6,
+      "io_5v_tolerant": false,
+      "strictly_no_5v_tolerant": true
+    },
+    {
+      "pattern": "LSM6DS3|BMP280|BME280|MPU6050|SHT3[015]|W25Q",
+      "family": "3V3-Sensor/Flash",
+      "v_min": 1.7,
+      "v_max": 3.6,
+      "io_5v_tolerant": false,
+      "strictly_no_5v_tolerant": true
+    }
+  ],
+  "mcu_ft_pins": {
+    "STM32F103": {
+      "vdd_min_for_ft_v": 2.0,
+      "ft_pins": [
+        "PA8", "PA9", "PA10", "PA11", "PA12", "PA13", "PA14", "PA15",
+        "PB2", "PB3", "PB4", "PB6", "PB7", "PB8", "PB9", "PB10", "PB11", "PB12", "PB13", "PB14", "PB15"
+      ],
+      "non_ft_pins": [
+        "PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7",
+        "PB0", "PB1", "PB5", "PC13", "PC14", "PC15"
+      ]
+    },
+    "CH32V203": {
+      "vdd_min_for_ft_v": 2.0,
+      "ft_pins": [
+        "PA8", "PA9", "PA10", "PA11", "PA12", "PA13", "PA14", "PA15",
+        "PB2", "PB3", "PB4", "PB6", "PB7", "PB8", "PB9", "PB10", "PB11", "PB12", "PB13", "PB14", "PB15"
+      ],
+      "non_ft_pins": [
+        "PA0", "PA1", "PA2", "PA3", "PA4", "PA5", "PA6", "PA7",
+        "PB0", "PB1", "PB5", "PC13", "PC14", "PC15"
+      ]
+    }
+  },
+  "usb_pd_controllers": [
+    "CH224K", "FUSB302", "STUSB4500", "TPS25750", "TPS65987", "TUSB320", "LDR6328", "IP2721"
+  ],
+  "dedicated_uart_ics": [
+    "CH340", "CH341", "CP2102", "CP2104", "FT232", "PL2303",
+    "MAX232", "MAX3232", "SP3485", "MAX485", "ATGM", "SIM800", "HC-05", "HC-06"
+  ],
+  "level_shifter_ics": [
+    "TXS010", "TXB010", "SN74LVC1T45", "SN74LVC2T45", "SN74LVC8T245", "SN74LVC245", "PCA9306", "BSS138", "ADUM1201"
+  ],
+  "standard_resistor_parts": {
+    "0402": [
+      { "ohm": 1000.0, "lcsc_id": "C11702", "device_name": "0402WGF1001TCE", "value": "1kΩ", "footprint": "R0402" },
+      { "ohm": 2200.0, "lcsc_id": "C25879", "device_name": "0402WGF2201TCE", "value": "2.2kΩ", "footprint": "R0402" },
+      { "ohm": 4700.0, "lcsc_id": "C25900", "device_name": "0402WGF4701TCE", "value": "4.7kΩ", "footprint": "R0402" },
+      { "ohm": 5100.0, "lcsc_id": "C25905", "device_name": "0402WGF5101TCE", "value": "5.1kΩ", "footprint": "R0402" },
+      { "ohm": 10000.0, "lcsc_id": "C25744", "device_name": "0402WGF1002TCE", "value": "10kΩ", "footprint": "R0402" },
+      { "ohm": 20000.0, "lcsc_id": "C25765", "device_name": "0402WGF2002TCE", "value": "20kΩ", "footprint": "R0402" },
+      { "ohm": 22000.0, "lcsc_id": "C25768", "device_name": "0402WGF2202TCE", "value": "22kΩ", "footprint": "R0402" },
+      { "ohm": 31000.0, "lcsc_id": "C106205", "device_name": "0402WGF3102TCE", "value": "31kΩ", "footprint": "R0402" },
+      { "ohm": 31600.0, "lcsc_id": "C106206", "device_name": "0402WGF3162TCE", "value": "31.6kΩ", "footprint": "R0402" },
+      { "ohm": 33000.0, "lcsc_id": "C25779", "device_name": "0402WGF3302TCE", "value": "33kΩ", "footprint": "R0402" },
+      { "ohm": 45300.0, "lcsc_id": "C25790", "device_name": "0402WGF4532TCE", "value": "45.3kΩ", "footprint": "R0402" },
+      { "ohm": 47000.0, "lcsc_id": "C25792", "device_name": "0402WGF4702TCE", "value": "47kΩ", "footprint": "R0402" },
+      { "ohm": 51000.0, "lcsc_id": "C25794", "device_name": "0402WGF5102TCE", "value": "51kΩ", "footprint": "R0402" },
+      { "ohm": 100000.0, "lcsc_id": "C25741", "device_name": "0402WGF1003TCE", "value": "100kΩ", "footprint": "R0402" }
+    ],
+    "0603": [
+      { "ohm": 1000.0, "lcsc_id": "C21190", "device_name": "0603WAF1001T5E", "value": "1kΩ", "footprint": "R0603" },
+      { "ohm": 2200.0, "lcsc_id": "C4190", "device_name": "0603WAF2201T5E", "value": "2.2kΩ", "footprint": "R0603" },
+      { "ohm": 4700.0, "lcsc_id": "C23162", "device_name": "0603WAF4701T5E", "value": "4.7kΩ", "footprint": "R0603" },
+      { "ohm": 5100.0, "lcsc_id": "C23186", "device_name": "0603WAF5101T5E", "value": "5.1kΩ", "footprint": "R0603" },
+      { "ohm": 10000.0, "lcsc_id": "C25804", "device_name": "0603WAF1002T5E", "value": "10kΩ", "footprint": "R0603" },
+      { "ohm": 20000.0, "lcsc_id": "C4184", "device_name": "0603WAF2002T5E", "value": "20kΩ", "footprint": "R0603" },
+      { "ohm": 22000.0, "lcsc_id": "C31850", "device_name": "0603WAF2202T5E", "value": "22kΩ", "footprint": "R0603" },
+      { "ohm": 30000.0, "lcsc_id": "C22977", "device_name": "0603WAF3002T5E", "value": "30kΩ", "footprint": "R0603" },
+      { "ohm": 31000.0, "lcsc_id": "C22995", "device_name": "0603WAF3102T5E", "value": "31kΩ", "footprint": "R0603" },
+      { "ohm": 31600.0, "lcsc_id": "C23003", "device_name": "0603WAF3162T5E", "value": "31.6kΩ", "footprint": "R0603" },
+      { "ohm": 33000.0, "lcsc_id": "C4216", "device_name": "0603WAF3302T5E", "value": "33kΩ", "footprint": "R0603" },
+      { "ohm": 45300.0, "lcsc_id": "C23143", "device_name": "0603WAF4532T5E", "value": "45.3kΩ", "footprint": "R0603" },
+      { "ohm": 47000.0, "lcsc_id": "C25819", "device_name": "0603WAF4702T5E", "value": "47kΩ", "footprint": "R0603" },
+      { "ohm": 100000.0, "lcsc_id": "C25803", "device_name": "0603WAF1003T5E", "value": "100kΩ", "footprint": "R0603" }
+    ],
+    "0805": [
+      { "ohm": 1000.0, "lcsc_id": "C17513", "device_name": "0805W8F1001T5E", "value": "1kΩ", "footprint": "R0805" },
+      { "ohm": 2200.0, "lcsc_id": "C17520", "device_name": "0805W8F2201T5E", "value": "2.2kΩ", "footprint": "R0805" },
+      { "ohm": 4700.0, "lcsc_id": "C17673", "device_name": "0805W8F4701T5E", "value": "4.7kΩ", "footprint": "R0805" },
+      { "ohm": 5100.0, "lcsc_id": "C27834", "device_name": "0805W8F5101T5E", "value": "5.1kΩ", "footprint": "R0805" },
+      { "ohm": 10000.0, "lcsc_id": "C17414", "device_name": "0805W8F1002T5E", "value": "10kΩ", "footprint": "R0805" },
+      { "ohm": 20000.0, "lcsc_id": "C4328", "device_name": "0805W8F2002T5E", "value": "20kΩ", "footprint": "R0805" },
+      { "ohm": 22000.0, "lcsc_id": "C17560", "device_name": "0805W8F2202T5E", "value": "22kΩ", "footprint": "R0805" },
+      { "ohm": 31000.0, "lcsc_id": "C25525", "device_name": "0805W8F3102T5E", "value": "31kΩ", "footprint": "R0805" },
+      { "ohm": 31600.0, "lcsc_id": "C25530", "device_name": "0805W8F3162T5E", "value": "31.6kΩ", "footprint": "R0805" },
+      { "ohm": 33000.0, "lcsc_id": "C17632", "device_name": "0805W8F3302T5E", "value": "33kΩ", "footprint": "R0805" },
+      { "ohm": 45300.0, "lcsc_id": "C25604", "device_name": "0805W8F4532T5E", "value": "45.3kΩ", "footprint": "R0805" },
+      { "ohm": 47000.0, "lcsc_id": "C17713", "device_name": "0805W8F4702T5E", "value": "47kΩ", "footprint": "R0805" },
+      { "ohm": 100000.0, "lcsc_id": "C149504", "device_name": "0805W8F1003T5E", "value": "100kΩ", "footprint": "R0805" }
+    ]
+  },
+  "standard_cap_parts": {
+    "0402": [
+      { "farad": 1e-7, "voltage_v": 50.0, "lcsc_id": "C307331", "device_name": "CL05B104KB5NNNC", "value": "100nF 50V", "footprint": "C0402" },
+      { "farad": 1e-6, "voltage_v": 25.0, "lcsc_id": "C52923", "device_name": "CL05A105KA5NQNC", "value": "1uF 25V", "footprint": "C0402" }
+    ],
+    "0603": [
+      { "farad": 1e-7, "voltage_v": 50.0, "lcsc_id": "C14663", "device_name": "CC0603KRX7R9BB104", "value": "100nF 50V", "footprint": "C0603" },
+      { "farad": 1e-6, "voltage_v": 25.0, "lcsc_id": "C15849", "device_name": "CL10A105KA8NNNC", "value": "1uF 25V", "footprint": "C0603" },
+      { "farad": 1e-5, "voltage_v": 25.0, "lcsc_id": "C96446", "device_name": "CL10A106MA8NRNC", "value": "10uF 25V", "footprint": "C0603" }
+    ],
+    "0805": [
+      { "farad": 1e-7, "voltage_v": 50.0, "lcsc_id": "C49678", "device_name": "CL21B104KBCNNNC", "value": "100nF 50V", "footprint": "C0805" },
+      { "farad": 1e-5, "voltage_v": 25.0, "lcsc_id": "C15850", "device_name": "CL21A106KAYNNNE", "value": "10uF 25V", "footprint": "C0805" },
+      { "farad": 2.2e-5, "voltage_v": 25.0, "lcsc_id": "C45783", "device_name": "CL21A226MAQNNNE", "value": "22uF 25V", "footprint": "C0805" }
+    ]
+  }
+}
