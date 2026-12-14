@@ -1,0 +1,91 @@
+# ==============================================================================
+# drc_rules.example.yaml — 嘉立创EDA实用Agent工具箱 · 用户自定义 DRC 规则范本
+# 用法：复制到你的工程目录命名为 drc_rules.yaml，或通过 --rules 传入 run_case.py。
+# 铁律：允许按项目需求收严任意参数；任何企图跌破嘉立创制程或电气安全硬底线的配置，
+#       引擎将强制钳回安全值并置顶高亮 RULE_FLOOR_CLAMPED（--strict-config 直接拒跑）。
+# ==============================================================================
+schema_version: "1.0"
+
+# 1. 板卡工艺与档位声明
+profile:
+  tier: auto                    # auto(推荐, 6维自动判档) | standard | precision | strict
+  target_process: jlc_free      # jlc_free(<=100x100mm免费券) | jlc_standard | jlc_precision
+  smt_line: economy             # economy(经济型仅单面) | standard(标准型允许双面) | hand_solder
+  board_edge_cut: cnc           # cnc(硬底线0.20mm) | vcut(硬底线0.40mm)
+  copper_thickness:
+    source: auto                # auto(4L+内层按0.5oz保守核验并标DOUBT) | explicit(已确认下单铜厚)
+    outer_oz: 1.0               # 1.0 | 2.0（2oz 自动将最小线宽/线距底线抬升至 8.0mil）
+    inner_oz: 0.5               # 0.5 | 1.0
+
+# 2. 显式电源网络电流与电压声明（强烈建议填写，消除 IPC-2221 载流 DOUBT）
+power_nets:
+  VBUS:
+    voltage_v: 5.0
+    max_current_a: 1.5
+    is_plane_or_pour_ok: false
+    note: "Type-C 输入总线"
+  5V:
+    voltage_v: 5.0
+    max_current_a: 1.0
+    is_plane_or_pour_ok: false
+    note: "保险丝后 5V 轨"
+  3V3:
+    voltage_v: 3.3
+    max_current_a: 0.8
+    is_plane_or_pour_ok: true
+    note: "LDO 输出主逻辑 3.3V 轨"
+
+# 3. 自定义阈值覆盖（仅填写需要收严/调整的项；未填项自动继承当前档位预设）
+overrides:
+  # --- PCB 工艺与布局（FLOOR 下限型：只能 >= 硬底线）---
+  min_trace_width_mil: 6.0              # 2L底线 4.0mil / 4L+底线 3.5mil / 2oz底线 8.0mil
+  min_trace_spacing_mil: 6.0            # 同上
+  min_via_hole_mm: 0.30                 # 2L底线 0.30mm / 4L底线 0.20mm / 6L+底线 0.15mm
+  min_via_diameter_mm: 0.50             # 2L底线 0.45mm / 4L底线 0.40mm / 6L+底线 0.30mm
+  min_via_annular_ring_mm: 0.10         # 硬底线 0.075mm
+  min_via_hole_to_hole_mm: 0.45         # 2L异网底线 0.45mm / 4L+异网底线 0.30mm（4L+ L1/L2默认 0.35mm）
+  min_board_edge_mm: 0.40               # CNC底线 0.20mm / V-CUT底线 0.40mm
+  min_silk_line_width_mil: 6.0          # 硬底线 5.0mil
+  min_silk_font_height_mil: 32.0        # 硬底线 25.0mil
+  min_solder_mask_bridge_mm: 0.20       # 2L底线 0.20mm / 4L+底线 0.15mm
+  crystal_keepout_margin_mm: 1.5        # 硬底线 1.0mm
+
+  # --- PCB 与原理图电气安全（CEILING 上限型 / FLOOR 下限型）---
+  ipc_max_temp_rise_c: 10.0             # CEILING：硬上限 <= 30.0°C
+  max_decouple_dist_mm: 3.0             # CEILING：硬上限 <= 8.0mm
+  max_crystal_cap_asymmetry_mm: 1.5     # CEILING：硬上限 <= 3.0mm
+  min_cap_voltage_derating_ratio: 1.8   # FLOOR：硬底线 >= 1.5× 轨压
+  max_resistor_power_ratio: 0.60        # CEILING：硬上限 <= 0.80
+  min_creepage_hv_mm: 2.5               # FLOOR：>=48V强电网硬底线 >= 2.0mm
+  i2c_pullup_min_ohm: 1500.0            # FLOOR：硬底线 >= 500Ω
+  i2c_pullup_max_ohm: 10000.0           # CEILING：硬上限 <= 47000Ω
+  typec_cc_tol_pct: 5.0                 # CEILING：硬上限 <= 10.0%
+  dcdc_vout_tol_pct: 2.0                # CEILING：硬上限 <= 10.0%
+  max_free_board_width_mm: 100.0        # CEILING：jlc_free 硬上限 <= 100.0mm
+  max_free_board_height_mm: 100.0       # CEILING：jlc_free 硬上限 <= 100.0mm
+
+  # 可选：补充未内置 DC-DC 芯片反馈基准电压 Vref（单位 V，消除未知 Vref 的 DOUBT）
+  dcdc_vref_overrides:
+    MP1584EN: 0.80
+    SY8089: 0.60
+
+# 4. 原理图白名单安全自修开关（仅 --mode fix 生效；PCB 恒只读不可解锁）
+schematic_autofix:
+  enabled: true
+  allow_replace_same_footprint: true
+  allow_update_value_fallback: true
+  allow_netlabel_and_wire_rename: true
+  allow_add_no_connect: true
+  forbid_pcb_write: true                # 不可关闭（LOCK_TRUE）
+
+# 5. 合规豁免白名单与敏感网保护（所有豁免项将在报告尾部全量留痕）
+exemptions:
+  edge_connector_whitelist:
+    - { designator: "J1", reason: "板边 Type-C 母座需与外壳齐平探出" }
+    - { designator: "SW1", reason: "侧按复位键靠板边便于按压" }
+  allow_no_silkscreen: ["TP*", "FID*", "H*", "U6"]
+  sensitive_nets: ["OSC_IN", "OSC_OUT", "XTAL*", "FB*", "VFB*", "VREF*", "AVDD*", "USB_DP", "USB_DM"]
+  valid_5v_tolerant_pins:
+    - { designator: "U1", pin: "PA9", reason: "STM32F103C8T6 数据手册标明 FT (5V-tolerant)" }
+  typec_non_ufp_connectors: []
+  non_bom_mechanical_designators: ["H*", "MH*", "FID*", "MARK*", "U6"]
